@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+*.local
+.vite
+coverage
+.DS_Store
+.idea
+.vscode/*
+*.log
+
+# Personal data exports: never commit your backups or setup files
+strength-recovery-backup-*.json
+strength-recovery-setup*.json
+strength-recovery-*.csv
