@@ -1,7 +1,7 @@
 {
   "name": "strength-recovery",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Strength & Recovery: a personal strength training and physiotherapy tracker. Runs entirely in the browser.",
   "type": "module",
   "engines": {

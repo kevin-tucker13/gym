@@ -120,7 +120,7 @@ export function DashboardPage() {
                   <>
                     {p.template.kind === 'gym' ? (
                       <p className="small muted" style={{ marginTop: 12 }}>
-                        7–10 minute warm-up, then {p.template.items.length} exercises{supersets ? ` including ${supersets} supersets` : ''}. About 60–70 minutes.
+                        7–10 minute warm-up, then {p.template.items.length} exercises{supersets ? ` including ${supersets} supersets` : ''}. About 65–75 minutes in all.
                       </p>
                     ) : (
                       p.template.note && (

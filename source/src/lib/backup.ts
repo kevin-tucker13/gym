@@ -66,11 +66,10 @@ export function installProgramme(state: AppState) {
 }
 
 /**
- * Schema 2 → 3: the gym sessions changed to a split on 11 Dec 2026 (legs every gym day, plus
- * chest, back, or shoulders and arms). Only Gym A, B and C are replaced. Logged sessions, physiotherapy
- * and running sessions, the running stage, calendar moves and notes, and exercise set-up notes are kept.
+ * Replace Gym A, B and C with the current seed sessions. Logged sessions, physiotherapy and running
+ * sessions, the running stage, calendar moves and notes, and exercise set-up notes are kept.
  */
-export function installSplit(state: AppState) {
+function replaceGymSessions(state: AppState, summary: string, reason: string) {
   for (const e of SEED_EXERCISES) {
     const prev = state.exercises[e.id];
     if (!prev) state.exercises[e.id] = structuredClone(e);
@@ -84,13 +83,25 @@ export function installSplit(state: AppState) {
   ];
   state.programme = structuredClone(PROGRAMME);
   Object.assign(state.profile, structuredClone(PROGRAMME_PROFILE));
-  state.changes.push({
-    id: uid('chg'),
-    at: new Date().toISOString(),
-    kind: 'programme',
-    summary: 'New gym split from 11 December: Gym A legs and chest, Gym B legs and back, Gym C legs, shoulders and arms',
-    reason: 'Leg exercises, sets and rests are unchanged. Physiotherapy, running and previous sessions are kept as they were.',
-  });
+  state.changes.push({ id: uid('chg'), at: new Date().toISOString(), kind: 'programme', summary, reason });
+}
+
+/** Schema 2 → 4: the full-body gym sessions became a split, done as straight sets, on 11 Dec 2026. */
+export function installSplit(state: AppState) {
+  replaceGymSessions(
+    state,
+    'New gym split from 11 December, done as straight sets: Gym A legs and chest, Gym B legs and back, Gym C legs, shoulders and arms',
+    'Leg exercises, sets and rests are unchanged. Physiotherapy, running and previous sessions are kept as they were.',
+  );
+}
+
+/** Schema 3 → 4: the split's supersets became straight sets. */
+export function removeSupersets(state: AppState) {
+  replaceGymSessions(
+    state,
+    'Supersets removed: every gym exercise is now done as straight sets',
+    'Exercises, sets and leg work are unchanged. Upper-body exercises are reordered so each muscle’s work comes together.',
+  );
 }
 
 /**
@@ -131,8 +142,10 @@ export function migrate(raw: unknown): AppState {
   };
   // Schema 1 → 2: the programme changed on 30 Nov 2026 (this installs the current sessions directly).
   if (version < 2) installProgramme(state);
-  // Schema 2 → 3: the gym sessions became a split on 11 Dec 2026.
+  // Schema 2 → 4: the gym sessions became a split on 11 Dec 2026.
   else if (version < 3) installSplit(state);
+  // Schema 3 → 4: supersets replaced with straight sets.
+  else if (version < 4) removeSupersets(state);
   for (const a of SEED_APPROVALS) if (!state.approvals[a.id]) state.approvals[a.id] = structuredClone(a);
   // An active session pointer must reference an in-progress log.
   if (state.activeLogId && !state.logs.some((l) => l.id === state.activeLogId && l.status === 'in-progress')) state.activeLogId = null;

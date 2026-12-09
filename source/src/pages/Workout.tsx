@@ -133,7 +133,7 @@ function StartView({ summary }: { summary?: SessionLog }) {
               )}
               {p.template.kind === 'gym' && (
                 <p className="small" style={{ marginTop: 10 }}>
-                  Warm up for 7–10 minutes first. Aim to finish in about 60–70 minutes.
+                  Warm up for 7–10 minutes first. Sessions take about 65–75 minutes in all.
                 </p>
               )}
               {p.template.note && (

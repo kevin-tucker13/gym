@@ -12,7 +12,7 @@ import type {
   SessionTemplate,
 } from '../types';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /* ------------------------------------------------------------------ */
 /* Programme: 30 November 2026 – 6 January 2027                        */
@@ -54,14 +54,14 @@ export const PROGRAMME: ProgrammeMeta = {
   rules: [
     'Every gym day starts with legs while you are fresh: quads on Monday, hamstrings and glutes on Wednesday, single-leg work on Friday. The leg exercises, sets and rests are the same as before the split.',
     'Left seated calf raises (soleus) every gym day, and left hamstring endurance curls on Wednesday and Friday.',
-    'Each upper-body muscle has one focus day and is still trained at least twice a week, mostly through supersets with the opposite muscle.',
+    'Straight sets throughout, no supersets: finish every set of one exercise before moving on. Each upper-body muscle has one focus day and gets a few more sets on another gym day, so it is still trained at least twice a week.',
     'Weeks 1–2: only two working sets of heavy split squats, leg presses and Romanian deadlifts. Keep about 3 reps in reserve on lower-body exercises.',
     'Weeks 3–5: progress to three sets where recovery permits.',
     'First week of the split (to 20 December): stop about 2 reps short on upper-body sets. Muscles get sorer than usual the first time they do more sets in one session.',
     'Weeks 4–5: add the optional fourth set on the first chest, back and shoulder exercise if you recovered well from the last session.',
     'Progressive overload: increase the weight once all sets reach the top of the rep range at the prescribed RIR.',
     'Warm up for 7–10 minutes before each gym session.',
-    'Aim for 60–70 minutes. If time runs short, drop the sets marked trim first.',
+    'Sessions take about 65–75 minutes including the warm-up. If time runs short, drop the sets marked trim first.',
     'Leg extensions and overhead pressing are deliberately not in this plan. Ask your physiotherapist before adding them.',
     'Christmas and New Year: move or skip sessions if the gym is closed rather than cramming workouts together.',
     'Reduce gym leg work if it compromises physiotherapy. Stop aggravating exercises and seek clinical advice if giving way, locking or new swelling occurs.',
@@ -442,17 +442,17 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
     id: 'gym-a',
     name: 'Gym A',
     focus: 'Legs (quads) + chest',
-    description: 'Heavy split squats, hamstring curls and left soleus first, then chest, with rows, lateral raises and abs.',
+    description: 'Heavy split squats, hamstring curls and left soleus first, then chest, followed by rows, lateral raises and abs.',
     kind: 'gym',
     weekday: 1,
     items: [
       gym('gym-a-split-squat', 'db-split-squat', rx(3, 5, 8, 180, [2, 3], { perSide: 'leg' }), { phases: HEAVY }),
       gym('gym-a-ham-curl', 'ham-curl-1leg', rx(2, 6, 10, 120, [2, 2], { perSide: 'leg' }), { phases: LOWER_RIR }),
       gym('gym-a-calf', 'seated-calf', rx(2, 6, 10, 120, [2, 2]), { label: LEFT_CALF, sidesOnly: 'L', phases: LOWER_RIR }),
-      gym('gym-a-incline', 'incline-db-press', rx(3, 8, 12, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
-      gym('gym-a-row', 'cs-db-row', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
-      gym('gym-a-pec-fly', 'pec-deck-fly', rx(3, 12, 15, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
-      gym('gym-a-lateral', 'db-lateral-raise', rx(3, 12, 20, 60, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
+      gym('gym-a-incline', 'incline-db-press', rx(3, 8, 12, 120, [1, 2], { setsMax: 4 }), { phases: FOCUS }),
+      gym('gym-a-pec-fly', 'pec-deck-fly', rx(3, 12, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-a-row', 'cs-db-row', rx(3, 8, 12, 90, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-a-lateral', 'db-lateral-raise', rx(3, 12, 20, 60, [1, 2]), { trimFirst: true, phases: NEW_SPLIT }),
       gym('gym-a-crunch', 'cable-crunch', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
     ],
   },
@@ -469,18 +469,18 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
     id: 'gym-b',
     name: 'Gym B',
     focus: 'Legs (hamstrings & glutes) + back',
-    description: 'Romanian deadlifts, left hamstring and soleus endurance first, then back, with chest press, rear delts and biceps.',
+    description: 'Romanian deadlifts, left hamstring and soleus endurance first, then back, followed by chest press, rear delts and biceps.',
     kind: 'gym',
     weekday: 3,
     items: [
       gym('gym-b-rdl', 'db-rdl', rx(3, 6, 10, 180, [2, 3]), { phases: HEAVY }),
       gym('gym-b-ham-curl', 'ham-curl-1leg', rx(2, 18, 25, 90, [3, 3]), { label: LEFT_CURL, sidesOnly: 'L' }),
       gym('gym-b-calf', 'seated-calf', rx(2, 20, 30, 90, [3, 3]), { label: LEFT_CALF, sidesOnly: 'L' }),
-      gym('gym-b-pulldown', 'lat-pulldown', rx(3, 8, 12, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
-      gym('gym-b-chest-press', 'machine-chest-press', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
+      gym('gym-b-pulldown', 'lat-pulldown', rx(3, 8, 12, 120, [1, 2], { setsMax: 4 }), { phases: FOCUS }),
       gym('gym-b-cable-row', 'seated-cable-row', rx(3, 10, 15, 90, [1, 2]), { phases: NEW_SPLIT }),
-      gym('gym-b-rear-delt', 'reverse-pec-deck', rx(3, 12, 20, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
-      gym('gym-b-curl', 'db-curl', rx(3, 10, 15, 75, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
+      gym('gym-b-chest-press', 'machine-chest-press', rx(3, 8, 12, 90, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-b-rear-delt', 'reverse-pec-deck', rx(3, 12, 20, 60, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-b-curl', 'db-curl', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
     ],
   },
   {
@@ -504,12 +504,12 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
       gym('gym-c-ham-curl', 'ham-curl-1leg', rx(2, 18, 25, 90, [3, 3]), { label: LEFT_CURL, sidesOnly: 'L' }),
       gym('gym-c-calf', 'standing-calf', rx(3, 8, 12, 90, [2, 2]), { phases: LOWER_RIR }),
       gym('gym-c-seated-calf', 'seated-calf', rx(2, 12, 20, 90, [2, 3]), { label: LEFT_CALF, sidesOnly: 'L', phases: LOWER_RIR }),
-      gym('gym-c-lateral', 'db-lateral-raise', rx(3, 12, 20, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
-      gym('gym-c-crunch', 'machine-crunch', rx(3, 10, 15, 75, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
+      gym('gym-c-lateral', 'db-lateral-raise', rx(3, 12, 20, 60, [1, 2], { setsMax: 4 }), { phases: FOCUS }),
       gym('gym-c-cable-lateral', 'cable-lateral-raise', rx(3, 12, 20, 60, [1, 2], { perSide: 'arm' }), { phases: NEW_SPLIT }),
-      gym('gym-c-hammer-curl', 'hammer-curl', rx(3, 10, 15, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
-      gym('gym-c-tri-ext', 'cable-tri-ext', rx(3, 10, 15, 75, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
+      gym('gym-c-hammer-curl', 'hammer-curl', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-c-tri-ext', 'cable-tri-ext', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
       gym('gym-c-pushdown', 'rope-pushdown', rx(2, 10, 15, 60, [1, 2]), { trimFirst: true, phases: NEW_SPLIT }),
+      gym('gym-c-crunch', 'machine-crunch', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
     ],
   },
   {
@@ -648,7 +648,7 @@ export const PROGRAMME_PROFILE = {
   physiqueGoal: 'Visible abs',
   priorityMuscles: ['quads', 'hamstrings', 'glutes', 'calves', 'side-delts', 'back', 'chest', 'biceps', 'triceps', 'abs'] as AppState['profile']['priorityMuscles'],
   gymPerWeek: 3,
-  gymDuration: 'About 60–70 minutes, plus a 7–10 minute warm-up',
+  gymDuration: 'About 65–75 minutes including a 7–10 minute warm-up',
   physioPerWeek: 3,
 };
 

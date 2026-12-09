@@ -12,9 +12,9 @@ From Friday 11 December the gym sessions are a split. Every gym day starts with 
 
 | Day | Session |
 | --- | --- |
-| Monday | Gym A: legs (heavy split squats, hamstring curls, left soleus), then chest, with rows, lateral raises and abs |
+| Monday | Gym A: legs (heavy split squats, hamstring curls, left soleus), then chest, followed by rows, lateral raises and abs |
 | Tuesday | Physiotherapy (step-up drivers, left banded split squats) |
-| Wednesday | Gym B: legs (Romanian deadlifts, left hamstring and soleus endurance), then back, with chest press, rear delts and biceps |
+| Wednesday | Gym B: legs (Romanian deadlifts, left hamstring and soleus endurance), then back, followed by chest press, rear delts and biceps |
 | Thursday | Physiotherapy |
 | Friday | Gym C: legs (single-leg leg press, left hamstring endurance, standing and left seated calf raises), then shoulders, arms and abs |
 | Saturday | Recovery |
@@ -23,8 +23,8 @@ From Friday 11 December the gym sessions are a split. Every gym day starts with 
 Built in:
 
 - **Leg work unchanged by the split**: the same leg exercises, sets and rests as the 30 November plan, now first in every session. Left seated calf raises (soleus) every gym day and left hamstring endurance curls on Wednesday and Friday.
-- **Upper body by focus day**, with each muscle still trained at least twice a week through supersets with the opposite muscle. No leg extensions or overhead pressing unless a physiotherapist adds them.
-- **Supersets** (A1/A2, B1/B2): the logger moves you from A1 to A2 without a rest, then starts the pair's rest timer and takes you back to A1.
+- **Upper body by focus day**, done as straight sets (no supersets), with each muscle getting a few more sets on another gym day so it is still trained at least twice a week. No leg extensions or overhead pressing unless a physiotherapist adds them.
+- **Supersets** are supported if you add them in the programme editor (A1/A2): the logger moves you from A1 to A2 without a rest, then starts the pair's rest timer. The current plan has none.
 - **Target RIR per exercise**, highlighted on the RIR buttons.
 - **Left-only work** (left seated hamstring curl, left seated calf raise, left banded split squats) logged as left-leg sets; two-sided unilateral lifts log each leg separately.
 - **Weeks 1–2 rules**: two working sets on heavy split squats, single-leg leg press and Romanian deadlifts, and about 3 RIR on lower-body work. Weeks 3–5 go to three sets where recovery permits. Until 20 December, upper-body sets stop about 2 reps short while you get used to the split; in weeks 4–5 the first chest, back and shoulder exercise has an optional fourth set. Week 6 (4–6 January) is the review week: loads are held steady.
@@ -48,6 +48,7 @@ This repository and its GitHub Pages site are public, so the code ships only the
 
 Saved data is upgraded automatically the first time a new version opens, and a copy of the data from before the upgrade is kept in browser storage under `strength-recovery:pre-upgrade`.
 
+- **From version 3 (the split with supersets)**: the supersets become straight sets; everything else is kept.
 - **From version 2 (full-body sessions, 30 November)**: Gym A, B and C are replaced by the split. Physiotherapy and running sessions, the running stage, calendar moves and notes, exercise set-up notes and every logged session are kept.
 - **From version 1 (the October programme)**: the current sessions, dates and running stage are installed, calendar moves from the old plan are cleared, and every logged session, check-in, meal, photo and test result is kept. Exercises from the old programme stay in your history (Progress › Strength › Previous programme).
 
@@ -64,7 +65,7 @@ npm run dev        # http://localhost:5173
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server with hot reload |
-| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, the split's leg work and weekly sets, running stages, schedule, CSV, backup, upgrades from versions 1 and 2 |
+| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, the split's leg work and weekly sets, running stages, schedule, CSV, backup, upgrades from versions 1, 2 and 3 |
 | `npm run typecheck` | TypeScript project check |
 | `npm run build` | Type-check, then production build into `source/dist/` |
 | `npm run preview` | Serve the production build locally |

@@ -31,10 +31,10 @@ describe('seed programme integrity', () => {
       'Heavy DB split squat',
       'Single-leg seated hamstring curl',
       'Left seated calf raise',
-      'A1. Incline DB press',
-      'A2. Chest-supported row',
-      'B1. Pec deck fly',
-      'B2. DB lateral raise',
+      'Incline DB press',
+      'Pec deck fly',
+      'Chest-supported row',
+      'DB lateral raise',
       'Cable crunch',
     ]);
     const split = a.items[0].prescription;
@@ -42,8 +42,9 @@ describe('seed programme integrity', () => {
     expect(fmtRest(split)).toBe('Rest 3 min');
     expect(fmtRir(split)).toBe('RIR 2–3');
     expect(fmtPrescription(a.items[3].prescription)).toBe('3–4 × 8–12');
-    expect(fmtRest(a.items[3].prescription)).toBe('Rest as needed');
-    expect(fmtRest(a.items[4].prescription)).toBe('Rest 90 s');
+    expect(fmtRest(a.items[3].prescription)).toBe('Rest 2 min');
+    expect(fmtRest(a.items[5].prescription)).toBe('Rest 90 s');
+    expect(s.templates.flatMap((t) => t.items).some((i) => i.superset)).toBe(false);
     const b = s.templates.find((t) => t.id === 'gym-b')!;
     expect(fmtPrescription(b.items.find((i) => i.id === 'gym-b-calf')!.prescription)).toBe('2 × 20–30');
     const c = s.templates.find((t) => t.id === 'gym-c')!;
@@ -106,7 +107,7 @@ describe('CSV export', () => {
     const idx = header.indexOf('exercise_id');
     const rows = exerciseLogRows(s).filter((r) => r[idx] === 'incline-db-press');
     expect(rows).toHaveLength(3);
-    expect(rows[0][header.indexOf('superset')]).toBe('A1');
+    expect(rows[0][header.indexOf('superset')]).toBeNull();
     expect(rows[0][header.indexOf('weight_kg')]).toBe(26);
   });
 });
@@ -198,7 +199,7 @@ describe('upgrading data saved by the previous programme', () => {
 
   it('installs the new programme and keeps every log, check-in and result', () => {
     const m = migrate(structuredClone(v1));
-    expect(m.schemaVersion).toBe(3);
+    expect(m.schemaVersion).toBe(4);
     expect(m.settings).toMatchObject({ programmeStart: '2026-11-30', programmeEnd: '2027-01-06', programmeWeeks: 6, runningStage: 0, restSound: false });
     expect(m.templates.map((t) => t.name)).toContain('Running & physiotherapy');
     expect(m.schedule).toEqual({});
@@ -221,7 +222,7 @@ describe('upgrading data saved by the previous programme', () => {
     if (r.ok) expect(r.state.programme.name).toMatch(/Strength, muscle growth/);
   });
 
-  it('does not reinstall the programme on version 3 data', () => {
+  it('does not reinstall the programme on current data', () => {
     const s = createInitialState();
     s.templates[0].name = 'My Gym A';
     expect(migrate(JSON.parse(JSON.stringify(s))).templates[0].name).toBe('My Gym A');
@@ -246,7 +247,7 @@ describe('upgrading data saved by the full-body version (schema 2)', () => {
 
   it('installs the split and keeps physiotherapy, running, calendar and history', () => {
     const m = migrate(structuredClone(v2State()));
-    expect(m.schemaVersion).toBe(3);
+    expect(m.schemaVersion).toBe(4);
     expect(m.templates.find((t) => t.id === 'gym-a')!.items.map((i) => i.exerciseId)).toContain('pec-deck-fly');
     expect(m.templates.find((t) => t.id === 'gym-c')!.focus).toMatch(/shoulders/);
     expect(m.templates.find((t) => t.id === 'physio-tue')!.note).toBe('My physio note');
@@ -259,6 +260,24 @@ describe('upgrading data saved by the full-body version (schema 2)', () => {
     expect(m.exercises['hammer-curl']).toBeDefined();
     expect(m.programme.rules.some((r) => r.includes('Leg extensions'))).toBe(true);
     expect(m.changes.at(-1)!.summary).toMatch(/split/);
+  });
+});
+
+describe('upgrading data saved with supersets (schema 3)', () => {
+  it('replaces the supersets with straight sets and keeps everything else', () => {
+    const s = createInitialState() as unknown as Record<string, any>;
+    s.schemaVersion = 3;
+    s.templates.find((t: any) => t.id === 'gym-a').items.find((i: any) => i.id === 'gym-a-incline').superset = 'A1';
+    s.settings.runningStage = 2;
+    s.schedule = { '2:gym-c': { date: '2026-12-12' } };
+    s.logs = [{ id: 'l1', date: '2026-12-11', week: 2, templateId: 'gym-c', templateName: 'Gym C', kind: 'gym', status: 'completed', startedAt: '2026-12-11T18:00:00Z', note: '', symptoms: {}, entries: [] }];
+    const m = migrate(structuredClone(s));
+    expect(m.schemaVersion).toBe(4);
+    expect(m.templates.flatMap((t) => t.items).some((i) => i.superset)).toBe(false);
+    expect(m.settings.runningStage).toBe(2);
+    expect(m.schedule['2:gym-c']).toBeDefined();
+    expect(m.logs).toHaveLength(1);
+    expect(m.changes.at(-1)!.summary).toMatch(/straight sets/);
   });
 });
 
