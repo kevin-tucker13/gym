@@ -133,7 +133,7 @@ function StartView({ summary }: { summary?: SessionLog }) {
               )}
               {p.template.kind === 'gym' && (
                 <p className="small" style={{ marginTop: 10 }}>
-                  Warm up for 7–10 minutes first. Aim to finish in about 60 minutes.
+                  Warm up for 7–10 minutes first. Aim to finish in about 60–70 minutes.
                 </p>
               )}
               {p.template.note && (
@@ -377,7 +377,7 @@ function Logger({ log }: { log: SessionLog }) {
       <div className="stack">
         {log.kind === 'gym' && (
           <Notice tone="info" icon="clock">
-            Warm up for 7–10 minutes before your first working set. If time runs short, drop extra arm and shoulder isolation sets first.
+            Warm up for 7–10 minutes before your first working set. If time runs short, drop the sets marked trim first, then arm isolation. Keep the leg work.
           </Notice>
         )}
         {phase?.note && log.kind === 'gym' && (

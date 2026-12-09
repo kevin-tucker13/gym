@@ -8,25 +8,28 @@ It runs entirely in the browser. There is no account and no server: your data is
 
 ## Current programme: 30 November 2026 – 6 January 2027
 
+From Friday 11 December the gym sessions are a split. Every gym day starts with legs, then one upper-body focus.
+
 | Day | Session |
 | --- | --- |
-| Monday | Gym A: strength & hypertrophy |
+| Monday | Gym A: legs (heavy split squats, hamstring curls, left soleus), then chest, with rows, lateral raises and abs |
 | Tuesday | Physiotherapy (step-up drivers, left banded split squats) |
-| Wednesday | Gym B: posterior chain & hypertrophy |
+| Wednesday | Gym B: legs (Romanian deadlifts, left hamstring and soleus endurance), then back, with chest press, rear delts and biceps |
 | Thursday | Physiotherapy |
-| Friday | Gym C: strength & hypertrophy |
+| Friday | Gym C: legs (single-leg leg press, left hamstring endurance, standing and left seated calf raises), then shoulders, arms and abs |
 | Saturday | Recovery |
 | Sunday | Running intervals & physiotherapy |
 
 Built in:
 
+- **Leg work unchanged by the split**: the same leg exercises, sets and rests as the 30 November plan, now first in every session. Left seated calf raises (soleus) every gym day and left hamstring endurance curls on Wednesday and Friday.
+- **Upper body by focus day**, with each muscle still trained at least twice a week through supersets with the opposite muscle. No leg extensions or overhead pressing unless a physiotherapist adds them.
 - **Supersets** (A1/A2, B1/B2): the logger moves you from A1 to A2 without a rest, then starts the pair's rest timer and takes you back to A1.
 - **Target RIR per exercise**, highlighted on the RIR buttons.
 - **Left-only work** (left seated hamstring curl, left seated calf raise, left banded split squats) logged as left-leg sets; two-sided unilateral lifts log each leg separately.
-- **Weeks 1–2 rules**: two working sets on heavy split squats, single-leg leg press and Romanian deadlifts, and about 3 RIR on lower-body work. Weeks 3–5 go to three sets where recovery permits. Week 6 (4–6 January) is the review week: loads are held steady.
-- **Optional** DB lateral raise on Gym B, and arm and shoulder isolation marked as the first to trim when time is short.
+- **Weeks 1–2 rules**: two working sets on heavy split squats, single-leg leg press and Romanian deadlifts, and about 3 RIR on lower-body work. Weeks 3–5 go to three sets where recovery permits. Until 20 December, upper-body sets stop about 2 reps short while you get used to the split; in weeks 4–5 the first chest, back and shoulder exercise has an optional fourth set. Week 6 (4–6 January) is the review week: loads are held steady.
 - **Running ladder** (3 × 30 s up to 3 × 240 s, 30 s walks). The stage only changes when you record that your physiotherapist permitted it.
-- **Weekly sets vs plan**: direct sets per muscle, legs counted per leg, against the programme's planned sets (quads 6/6, hamstrings 9 left / 5 right, glutes 9, calves 7 left / 3 right, chest 9, back 9, side delts 6–8, rear delts 3, biceps 5, triceps 5, abs 4).
+- **Weekly sets vs plan**: direct sets per muscle, legs counted per leg, against the planned sets (quads 6/6, hamstrings 9 left / 5 right, glutes 9, calves 9 left / 3 right, chest 9–10, back 9–10, side delts 9–10, rear delts 3, biceps 6, triceps 5, abs 6).
 
 ## Safety rules built into the code
 
@@ -41,9 +44,12 @@ Enforced in `src/lib/progression.ts` and `src/lib/session.ts`, and covered by un
 
 This repository and its GitHub Pages site are public, so the code ships only the training programme. Body weight, medical context and clinical test results are **not** in the code. Load them on each device by restoring a private setup or backup file in **Settings › Your data › Restore backup**, or enter them in the app. Never commit backup files; `.gitignore` excludes the usual filenames.
 
-## Upgrading from the previous programme
+## Upgrading saved data
 
-Data saved by version 1 (the October programme) is upgraded automatically the first time the new version opens: the new sessions, dates and running stage are installed, calendar moves from the old plan are cleared, and every logged session, check-in, meal, photo and test result is kept. Exercises from the old programme stay in your history (Progress › Strength › Previous programme). A copy of the pre-upgrade data is kept in browser storage under `strength-recovery:pre-upgrade`.
+Saved data is upgraded automatically the first time a new version opens, and a copy of the data from before the upgrade is kept in browser storage under `strength-recovery:pre-upgrade`.
+
+- **From version 2 (full-body sessions, 30 November)**: Gym A, B and C are replaced by the split. Physiotherapy and running sessions, the running stage, calendar moves and notes, exercise set-up notes and every logged session are kept.
+- **From version 1 (the October programme)**: the current sessions, dates and running stage are installed, calendar moves from the old plan are cleared, and every logged session, check-in, meal, photo and test result is kept. Exercises from the old programme stay in your history (Progress › Strength › Previous programme).
 
 ## Getting started
 
@@ -58,7 +64,7 @@ npm run dev        # http://localhost:5173
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server with hot reload |
-| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, running stages, schedule, weekly sets vs plan, CSV, backup, upgrade from version 1 |
+| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, the split's leg work and weekly sets, running stages, schedule, CSV, backup, upgrades from versions 1 and 2 |
 | `npm run typecheck` | TypeScript project check |
 | `npm run build` | Type-check, then production build into `source/dist/` |
 | `npm run preview` | Serve the production build locally |
@@ -114,4 +120,8 @@ gym/
 
 ## Evidence base
 
-General training features follow the principles of the 2026 American College of Sports Medicine position stand, *Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews*: consistency, training all major muscle groups at least twice weekly, progressive overload, heavier loads for maximal strength, enough volume for muscle growth, no need to train to failure, and individualisation. Rehabilitation and running follow the physiotherapist's prescription, not these general rules.
+General training features follow the principles of the 2026 American College of Sports Medicine position stand, *Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews*: consistency, training all major muscle groups at least twice weekly, progressive overload, heavier loads for maximal strength, about 10 weekly sets per muscle for growth, no need to train to failure, and individualisation.
+
+The split follows Ramos-Campo et al. (2024, *Journal of Strength and Conditioning Research*), a meta-analysis finding similar strength and muscle gains from split and full-body routines when weekly sets are equal, and Remmert et al. (2025), a meta-regression in which extra sets per session stopped adding detectable benefit at about 11 sets per muscle. Training the hamstrings and soleus every gym day reflects Maniar et al. (2022, *Sports Medicine*), a review in which both muscles opposed forward shear of the shin at the knee.
+
+Rehabilitation and running follow the physiotherapist's prescription, not these general rules.

@@ -66,6 +66,34 @@ export function installProgramme(state: AppState) {
 }
 
 /**
+ * Schema 2 → 3: the gym sessions changed to a split on 11 Dec 2026 (legs every gym day, plus
+ * chest, back, or shoulders and arms). Only Gym A, B and C are replaced. Logged sessions, physiotherapy
+ * and running sessions, the running stage, calendar moves and notes, and exercise set-up notes are kept.
+ */
+export function installSplit(state: AppState) {
+  for (const e of SEED_EXERCISES) {
+    const prev = state.exercises[e.id];
+    if (!prev) state.exercises[e.id] = structuredClone(e);
+    else if (prev.archived) state.exercises[e.id] = { ...prev, archived: false };
+  }
+  const seedIds = new Set(SEED_TEMPLATES.map((t) => t.id));
+  const current = new Map(state.templates.map((t) => [t.id, t]));
+  state.templates = [
+    ...SEED_TEMPLATES.map((t) => (t.kind === 'gym' || !current.has(t.id) ? structuredClone(t) : current.get(t.id)!)),
+    ...state.templates.filter((t) => !seedIds.has(t.id)),
+  ];
+  state.programme = structuredClone(PROGRAMME);
+  Object.assign(state.profile, structuredClone(PROGRAMME_PROFILE));
+  state.changes.push({
+    id: uid('chg'),
+    at: new Date().toISOString(),
+    kind: 'programme',
+    summary: 'New gym split from 11 December: Gym A legs and chest, Gym B legs and back, Gym C legs, shoulders and arms',
+    reason: 'Leg exercises, sets and rests are unchanged. Physiotherapy, running and previous sessions are kept as they were.',
+  });
+}
+
+/**
  * Bring any stored or restored state up to the current schema.
  * Missing sections are filled from defaults; user data is never dropped.
  */
@@ -101,8 +129,10 @@ export function migrate(raw: unknown): AppState {
       goals: { ...base.nutrition.goals, ...(isObj(r.nutrition) && isObj(r.nutrition.goals) ? r.nutrition.goals : {}) },
     },
   };
-  // Schema 1 → 2: the programme changed on 30 Nov 2026.
+  // Schema 1 → 2: the programme changed on 30 Nov 2026 (this installs the current sessions directly).
   if (version < 2) installProgramme(state);
+  // Schema 2 → 3: the gym sessions became a split on 11 Dec 2026.
+  else if (version < 3) installSplit(state);
   for (const a of SEED_APPROVALS) if (!state.approvals[a.id]) state.approvals[a.id] = structuredClone(a);
   // An active session pointer must reference an in-progress log.
   if (state.activeLogId && !state.logs.some((l) => l.id === state.activeLogId && l.status === 'in-progress')) state.activeLogId = null;

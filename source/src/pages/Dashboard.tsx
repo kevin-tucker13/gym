@@ -21,6 +21,7 @@ export function DashboardPage() {
   const start = useStartSession();
   const [checkinOpen, setCheckinOpen] = useState(false);
   const log = activeLog(state);
+  const lastProgrammeChange = upgraded ? [...state.changes].reverse().find((c) => c.kind === 'programme') : undefined;
   const { programmeStart, programmeEnd } = state.settings;
   const { week, phase } = phaseForDate(state, today);
   const beforeStart = today < programmeStart;
@@ -70,11 +71,13 @@ export function DashboardPage() {
 
       <div className="stack">
         {upgraded && (
-          <Notice tone="good" icon="calendar" title="Your new programme is set up.">
-            {state.programme.name}, {state.programme.dates}. All your previous sessions, check-ins and test results are kept.{' '}
-            <button className="btn small" style={{ marginTop: 8 }} onClick={dismissUpgraded}>
-              OK
-            </button>
+          <Notice tone="good" icon="calendar" title="Your programme has been updated.">
+            {lastProgrammeChange?.summary ?? `${state.programme.name}, ${state.programme.dates}`}. All your previous sessions, check-ins and test results are kept.
+            <div style={{ marginTop: 8 }}>
+              <button className="btn small" onClick={dismissUpgraded}>
+                OK
+              </button>
+            </div>
           </Notice>
         )}
 
@@ -117,7 +120,7 @@ export function DashboardPage() {
                   <>
                     {p.template.kind === 'gym' ? (
                       <p className="small muted" style={{ marginTop: 12 }}>
-                        7–10 minute warm-up, then {p.template.items.length} exercises{supersets ? ` including ${supersets} supersets` : ''}. About 60 minutes.
+                        7–10 minute warm-up, then {p.template.items.length} exercises{supersets ? ` including ${supersets} supersets` : ''}. About 60–70 minutes.
                       </p>
                     ) : (
                       p.template.note && (

@@ -12,7 +12,7 @@ import type {
   SessionTemplate,
 } from '../types';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /* ------------------------------------------------------------------ */
 /* Programme: 30 November 2026 – 6 January 2027                        */
@@ -29,8 +29,18 @@ export const PROGRAMME: ProgrammeMeta = {
     'Exceptional leg strength, muscular legs, broad shoulders, a thick V-shaped back, a developed chest, bigger arms and visible abs, alongside effective rehabilitation.',
   phases: [
     { week: 1, label: 'Week 1', focus: 'Establish starting weights', note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work.' },
-    { week: 2, label: 'Week 2', focus: 'Build training tolerance', note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work.' },
-    { week: 3, label: 'Week 3', focus: 'Progress towards full volume', note: 'Weeks 3–5: build to three sets where recovery permits.' },
+    {
+      week: 2,
+      label: 'Week 2',
+      focus: 'Build training tolerance',
+      note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work. The new split starts on Friday 11 December.',
+    },
+    {
+      week: 3,
+      label: 'Week 3',
+      focus: 'Progress towards full volume',
+      note: 'Weeks 3–5: build to three sets where recovery permits. First full week of the split: stop about 2 reps short on upper-body sets.',
+    },
     { week: 4, label: 'Week 4', focus: 'Increase strength and repetitions', note: 'Gym closed over Christmas? Move or skip sessions rather than cramming them together.' },
     { week: 5, label: 'Week 5', focus: 'Continue progressive overload', note: 'Gym closed over New Year? Move or skip sessions rather than cramming them together.' },
     {
@@ -42,11 +52,17 @@ export const PROGRAMME: ProgrammeMeta = {
     },
   ],
   rules: [
+    'Every gym day starts with legs while you are fresh: quads on Monday, hamstrings and glutes on Wednesday, single-leg work on Friday. The leg exercises, sets and rests are the same as before the split.',
+    'Left seated calf raises (soleus) every gym day, and left hamstring endurance curls on Wednesday and Friday.',
+    'Each upper-body muscle has one focus day and is still trained at least twice a week, mostly through supersets with the opposite muscle.',
     'Weeks 1–2: only two working sets of heavy split squats, leg presses and Romanian deadlifts. Keep about 3 reps in reserve on lower-body exercises.',
     'Weeks 3–5: progress to three sets where recovery permits.',
+    'First week of the split (to 20 December): stop about 2 reps short on upper-body sets. Muscles get sorer than usual the first time they do more sets in one session.',
+    'Weeks 4–5: add the optional fourth set on the first chest, back and shoulder exercise if you recovered well from the last session.',
     'Progressive overload: increase the weight once all sets reach the top of the rep range at the prescribed RIR.',
     'Warm up for 7–10 minutes before each gym session.',
-    'Aim for 60-minute sessions. If time runs short, drop extra arm and shoulder isolation sets first.',
+    'Aim for 60–70 minutes. If time runs short, drop the sets marked trim first.',
+    'Leg extensions and overhead pressing are deliberately not in this plan. Ask your physiotherapist before adding them.',
     'Christmas and New Year: move or skip sessions if the gym is closed rather than cramming workouts together.',
     'Reduce gym leg work if it compromises physiotherapy. Stop aggravating exercises and seek clinical advice if giving way, locking or new swelling occurs.',
     'Reduce lower-body fatigue before 6 January if you have a physiotherapy assessment.',
@@ -55,17 +71,17 @@ export const PROGRAMME: ProgrammeMeta = {
     { muscle: 'quads', left: 6, right: 6 },
     { muscle: 'hamstrings', left: 9, right: 5 },
     { muscle: 'glutes', sets: 9 },
-    { muscle: 'calves', left: 7, right: 3 },
-    { muscle: 'chest', sets: 9 },
-    { muscle: 'back', sets: 9 },
-    { muscle: 'side-delts', sets: 6, setsMax: 8 },
+    { muscle: 'calves', left: 9, right: 3 },
+    { muscle: 'chest', sets: 9, setsMax: 10 },
+    { muscle: 'back', sets: 9, setsMax: 10 },
+    { muscle: 'side-delts', sets: 9, setsMax: 10 },
     { muscle: 'rear-delts', sets: 3 },
-    { muscle: 'biceps', sets: 5 },
+    { muscle: 'biceps', sets: 6 },
     { muscle: 'triceps', sets: 5 },
-    { muscle: 'abs', sets: 4 },
+    { muscle: 'abs', sets: 6 },
   ],
   volumeNote:
-    'Planned weekly sets for the full gym programme (weeks 3–5), excluding physiotherapy work. Arms and rear delts also get indirect work from compound lifts, and glute sets overlap with leg compounds.',
+    'Planned weekly sets for the gym split in weeks 3–5, excluding physiotherapy. The higher figure includes the optional fourth sets in weeks 4–5. Legs are counted per leg. Arms also get indirect work from presses and rows, and glute sets overlap with leg compounds.',
   runningStages: [30, 60, 90, 120, 150, 180, 210, 240],
   runningIntervals: 3,
   runningRecoverySeconds: 30,
@@ -114,7 +130,12 @@ export const SEED_EXERCISES: ExerciseDef[] = [
     sides: 'lr',
     increment: 2.5,
     progression: 'double',
-    cues: ['Pad snug on the lower thigh, balls of the foot on the edge.', 'Full stretch at the bottom with a short pause.', 'Rise as high as you can, then lower slowly.'],
+    cues: [
+      'Pad snug on the lower thigh, balls of the foot on the edge.',
+      'Full stretch at the bottom with a short pause.',
+      'Rise as high as you can, then lower slowly.',
+      'With the knee bent, this mainly works the soleus.',
+    ],
   }),
   ex({
     id: 'db-rdl',
@@ -188,6 +209,29 @@ export const SEED_EXERCISES: ExerciseDef[] = [
     cues: ['Handles level with the mid-chest.', 'Shoulder blades back against the pad.', 'Press smoothly and control the return.'],
   }),
   ex({
+    id: 'pec-deck-fly',
+    name: 'Pec deck fly',
+    domain: 'gym',
+    primary: ['chest'],
+    tracking: 'weight-reps',
+    sides: 'none',
+    increment: 2.5,
+    progression: 'double',
+    cues: ['Seat height so the handles are level with the mid-chest.', 'Soft elbows; bring the handles together in a wide arc.', 'Control the stretch on the way back.', 'Stop the set if shoulder symptoms change.'],
+  }),
+  ex({
+    id: 'seated-cable-row',
+    name: 'Seated cable row',
+    domain: 'gym',
+    primary: ['back'],
+    secondary: ['biceps', 'rear-delts'],
+    tracking: 'weight-reps',
+    sides: 'none',
+    increment: 2.5,
+    progression: 'double',
+    cues: ['Neutral-grip handle, chest tall, knees slightly bent.', 'Pull the handle to the lower ribs, elbows close to your sides.', 'Let the shoulder blades move forward on the return for a full stretch.'],
+  }),
+  ex({
     id: 'lat-pulldown',
     name: 'Neutral-grip lat pulldown',
     domain: 'gym',
@@ -211,6 +255,17 @@ export const SEED_EXERCISES: ExerciseDef[] = [
     cues: ['Slight forward lean, soft elbows.', 'Raise to about shoulder height.', 'Stop the set if shoulder symptoms change.', DB_NOTE],
   }),
   ex({
+    id: 'cable-lateral-raise',
+    name: 'Single-arm cable lateral raise',
+    domain: 'gym',
+    primary: ['side-delts'],
+    tracking: 'weight-reps',
+    sides: 'none',
+    increment: 1.25,
+    progression: 'double',
+    cues: ['Stand side-on to a low pulley, handle in the far hand.', 'Raise out to the side to about shoulder height with a slight forward lean.', 'Do both arms; log the sets for one arm.', 'Stop the set if shoulder symptoms change.'],
+  }),
+  ex({
     id: 'reverse-pec-deck',
     name: 'Reverse pec deck',
     domain: 'gym',
@@ -231,6 +286,17 @@ export const SEED_EXERCISES: ExerciseDef[] = [
     increment: 2,
     progression: 'double',
     cues: ['Elbows stay by your sides.', 'Full extension at the bottom without swinging.', DB_NOTE],
+  }),
+  ex({
+    id: 'hammer-curl',
+    name: 'DB hammer curl',
+    domain: 'gym',
+    primary: ['biceps'],
+    tracking: 'weight-reps',
+    sides: 'none',
+    increment: 2,
+    progression: 'double',
+    cues: ['Palms facing each other, elbows by your sides.', 'Curl without swinging and lower under control.', DB_NOTE],
   }),
   ex({
     id: 'cable-tri-ext',
@@ -337,6 +403,15 @@ const HEAVY: PhaseOverride[] = [
 /** Weeks 1–2: about 3 RIR on lower-body work. */
 const LOWER_RIR: PhaseOverride[] = [{ weeks: [1, 2], prescription: { rirMin: 3, rirMax: 3 }, note: 'Weeks 1–2: about 3 RIR on lower-body work.' }];
 
+/** Upper-body work until the end of week 3 (the split's first full week): about 2 RIR to limit soreness from the higher per-session volume. */
+const NEW_SPLIT: PhaseOverride[] = [{ weeks: [1, 2, 3], prescription: { rirMin: 2, rirMax: 2 }, note: 'Until 20 December: stop about 2 reps short while you get used to the split.' }];
+/** First exercise of each focus block: three sets to week 3 and in the review week, an optional fourth set in weeks 4–5. */
+const FOCUS: PhaseOverride[] = [
+  { weeks: [1, 2, 3], prescription: { setsMax: 3, rirMin: 2, rirMax: 2 }, note: 'Until 20 December: three sets, stopping about 2 reps short.' },
+  { weeks: [4, 5], prescription: {}, note: 'Weeks 4–5: add the fourth set if you recovered well from the last session.' },
+  { weeks: [6], prescription: { setsMax: 3 }, note: 'Review week: three sets.' },
+];
+
 type ItemOpts = Partial<Omit<SessionItem, 'id' | 'exerciseId' | 'prescription'>>;
 const gym = (id: string, exerciseId: string, prescription: Prescription, o: ItemOpts = {}): SessionItem => ({
   id,
@@ -366,19 +441,19 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
   {
     id: 'gym-a',
     name: 'Gym A',
-    focus: 'Strength & hypertrophy',
-    description: 'Leg strength, upper chest, back thickness, shoulders and biceps.',
+    focus: 'Legs (quads) + chest',
+    description: 'Heavy split squats, hamstring curls and left soleus first, then chest, with rows, lateral raises and abs.',
     kind: 'gym',
     weekday: 1,
     items: [
       gym('gym-a-split-squat', 'db-split-squat', rx(3, 5, 8, 180, [2, 3], { perSide: 'leg' }), { phases: HEAVY }),
       gym('gym-a-ham-curl', 'ham-curl-1leg', rx(2, 6, 10, 120, [2, 2], { perSide: 'leg' }), { phases: LOWER_RIR }),
       gym('gym-a-calf', 'seated-calf', rx(2, 6, 10, 120, [2, 2]), { label: LEFT_CALF, sidesOnly: 'L', phases: LOWER_RIR }),
-      gym('gym-a-incline', 'incline-db-press', rx(3, 8, 12, undefined, [1, 2]), { superset: 'A1' }),
-      gym('gym-a-row', 'cs-db-row', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2' }),
-      gym('gym-a-lateral', 'db-lateral-raise', rx(3, 12, 20, undefined, [1, 2]), { superset: 'B1', trimFirst: true }),
-      gym('gym-a-crunch', 'cable-crunch', rx(2, 10, 15, 75, [1, 2]), { superset: 'B2' }),
-      gym('gym-a-curl', 'db-curl', rx(2, 10, 15, 60, [1, 2]), { trimFirst: true }),
+      gym('gym-a-incline', 'incline-db-press', rx(3, 8, 12, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
+      gym('gym-a-row', 'cs-db-row', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
+      gym('gym-a-pec-fly', 'pec-deck-fly', rx(3, 12, 15, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
+      gym('gym-a-lateral', 'db-lateral-raise', rx(3, 12, 20, 60, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
+      gym('gym-a-crunch', 'cable-crunch', rx(3, 10, 15, 60, [1, 2]), { phases: NEW_SPLIT }),
     ],
   },
   {
@@ -393,20 +468,19 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
   {
     id: 'gym-b',
     name: 'Gym B',
-    focus: 'Posterior chain & hypertrophy',
-    description: 'Hamstrings, glutes, muscular endurance, chest, lats and arms.',
+    focus: 'Legs (hamstrings & glutes) + back',
+    description: 'Romanian deadlifts, left hamstring and soleus endurance first, then back, with chest press, rear delts and biceps.',
     kind: 'gym',
     weekday: 3,
     items: [
       gym('gym-b-rdl', 'db-rdl', rx(3, 6, 10, 180, [2, 3]), { phases: HEAVY }),
       gym('gym-b-ham-curl', 'ham-curl-1leg', rx(2, 18, 25, 90, [3, 3]), { label: LEFT_CURL, sidesOnly: 'L' }),
       gym('gym-b-calf', 'seated-calf', rx(2, 20, 30, 90, [3, 3]), { label: LEFT_CALF, sidesOnly: 'L' }),
-      gym('gym-b-chest-press', 'machine-chest-press', rx(3, 8, 12, undefined, [1, 2]), { superset: 'A1' }),
-      gym('gym-b-pulldown', 'lat-pulldown', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2' }),
-      gym('gym-b-curl', 'db-curl', rx(3, 10, 15, undefined, [1, 2]), { superset: 'B1', trimFirst: true }),
-      gym('gym-b-tri-ext', 'cable-tri-ext', rx(3, 10, 15, 75, [1, 2]), { superset: 'B2', trimFirst: true }),
-      gym('gym-b-crunch', 'machine-crunch', rx(2, 10, 15, 60, [1, 2])),
-      gym('gym-b-lateral', 'db-lateral-raise', rx(2, 12, 20, 60, [1, 2]), { optional: true, trimFirst: true }),
+      gym('gym-b-pulldown', 'lat-pulldown', rx(3, 8, 12, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
+      gym('gym-b-chest-press', 'machine-chest-press', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
+      gym('gym-b-cable-row', 'seated-cable-row', rx(3, 10, 15, 90, [1, 2]), { phases: NEW_SPLIT }),
+      gym('gym-b-rear-delt', 'reverse-pec-deck', rx(3, 12, 20, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
+      gym('gym-b-curl', 'db-curl', rx(3, 10, 15, 75, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
     ],
   },
   {
@@ -421,19 +495,21 @@ export const SEED_TEMPLATES: SessionTemplate[] = [
   {
     id: 'gym-c',
     name: 'Gym C',
-    focus: 'Strength & hypertrophy',
-    description: 'Leg strength, calves, upper chest, back, shoulders and triceps.',
+    focus: 'Legs (single-leg) + shoulders & arms',
+    description: 'Single-leg leg press, left hamstring endurance and both calf raises first, then shoulders, arms and abs.',
     kind: 'gym',
     weekday: 5,
     items: [
       gym('gym-c-leg-press', 'sl-leg-press', rx(3, 5, 8, 180, [2, 3], { perSide: 'leg' }), { phases: HEAVY }),
-      gym('gym-c-calf', 'standing-calf', rx(3, 8, 12, 90, [2, 2]), { phases: LOWER_RIR }),
       gym('gym-c-ham-curl', 'ham-curl-1leg', rx(2, 18, 25, 90, [3, 3]), { label: LEFT_CURL, sidesOnly: 'L' }),
-      gym('gym-c-incline', 'incline-db-press', rx(3, 8, 12, undefined, [1, 2]), { superset: 'A1' }),
-      gym('gym-c-row', 'cs-db-row', rx(3, 8, 12, 90, [1, 2]), { superset: 'A2' }),
-      gym('gym-c-lateral', 'db-lateral-raise', rx(3, 12, 20, undefined, [1, 2]), { superset: 'B1', trimFirst: true }),
-      gym('gym-c-rear-delt', 'reverse-pec-deck', rx(3, 12, 20, 75, [1, 2]), { superset: 'B2', trimFirst: true }),
-      gym('gym-c-pushdown', 'rope-pushdown', rx(2, 10, 15, 60, [1, 2]), { trimFirst: true }),
+      gym('gym-c-calf', 'standing-calf', rx(3, 8, 12, 90, [2, 2]), { phases: LOWER_RIR }),
+      gym('gym-c-seated-calf', 'seated-calf', rx(2, 12, 20, 90, [2, 3]), { label: LEFT_CALF, sidesOnly: 'L', phases: LOWER_RIR }),
+      gym('gym-c-lateral', 'db-lateral-raise', rx(3, 12, 20, undefined, [1, 2], { setsMax: 4 }), { superset: 'A1', phases: FOCUS }),
+      gym('gym-c-crunch', 'machine-crunch', rx(3, 10, 15, 75, [1, 2]), { superset: 'A2', phases: NEW_SPLIT }),
+      gym('gym-c-cable-lateral', 'cable-lateral-raise', rx(3, 12, 20, 60, [1, 2], { perSide: 'arm' }), { phases: NEW_SPLIT }),
+      gym('gym-c-hammer-curl', 'hammer-curl', rx(3, 10, 15, undefined, [1, 2]), { superset: 'B1', phases: NEW_SPLIT }),
+      gym('gym-c-tri-ext', 'cable-tri-ext', rx(3, 10, 15, 75, [1, 2]), { superset: 'B2', phases: NEW_SPLIT }),
+      gym('gym-c-pushdown', 'rope-pushdown', rx(2, 10, 15, 60, [1, 2]), { trimFirst: true, phases: NEW_SPLIT }),
     ],
   },
   {
@@ -572,7 +648,7 @@ export const PROGRAMME_PROFILE = {
   physiqueGoal: 'Visible abs',
   priorityMuscles: ['quads', 'hamstrings', 'glutes', 'calves', 'side-delts', 'back', 'chest', 'biceps', 'triceps', 'abs'] as AppState['profile']['priorityMuscles'],
   gymPerWeek: 3,
-  gymDuration: 'About 60 minutes, plus a 7–10 minute warm-up',
+  gymDuration: 'About 60–70 minutes, plus a 7–10 minute warm-up',
   physioPerWeek: 3,
 };
 

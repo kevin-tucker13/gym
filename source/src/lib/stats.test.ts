@@ -61,14 +61,25 @@ describe('training statistics', () => {
     expect(m.quads).toMatchObject({ L: 6, R: 6 });
     expect(m.hamstrings).toMatchObject({ L: 9, R: 5 });
     expect(m.glutes).toMatchObject({ L: 9, R: 9 });
-    expect(m.calves).toMatchObject({ L: 7, R: 3 });
+    expect(m.calves).toMatchObject({ L: 9, R: 3 });
     expect(m.chest.total).toBe(9);
     expect(m.back.total).toBe(9);
-    expect(m['side-delts'].total).toBe(8);
+    expect(m['side-delts'].total).toBe(9);
     expect(m['rear-delts'].total).toBe(3);
-    expect(m.biceps.total).toBe(5);
+    expect(m.biceps.total).toBe(6);
     expect(m.triceps.total).toBe(5);
-    expect(m.abs.total).toBe(4);
+    expect(m.abs.total).toBe(6);
+  });
+
+  it('adds the optional fourth sets in weeks 4–5', () => {
+    const s = createInitialState();
+    fullWeek(s, 4);
+    const [from, , , , , , to] = weekDates(s.settings.programmeStart, 4);
+    const m = setsPerMuscle(s.logs, s.exercises, from, to, false);
+    expect(m.chest.total).toBe(10);
+    expect(m.back.total).toBe(10);
+    expect(m['side-delts'].total).toBe(10);
+    expect(m.quads).toMatchObject({ L: 6, R: 6 });
   });
 
   it('uses two sets on the heavy leg lifts in weeks 1–2', () => {

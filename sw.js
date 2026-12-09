@@ -5,7 +5,7 @@
  * through here: your data lives in localStorage / IndexedDB, not in this cache.
  */
 const PREFIX = 'strength-recovery-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const SCOPE = new URL(self.registration.scope).pathname; // e.g. /gym/
 
 self.addEventListener('install', (event) => {

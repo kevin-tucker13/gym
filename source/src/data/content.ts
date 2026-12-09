@@ -31,7 +31,9 @@ export const EVIDENCE = {
     'Progressive overload: double progression adds reps within a range, then offers the smallest practical load increase once every working set reaches the top of the range at the prescribed reps in reserve.',
     'Effort without failure: training to failure is not required. Each exercise has a target RIR (reps in reserve), and logging RIR lets suggestions wait until sets are controlled.',
     'Heavier work for strength: the main leg lifts use lower rep ranges (5–8) with longer rests, while accessories use moderate and higher ranges for muscle growth and endurance.',
-    'Volume for muscle: weekly sets per muscle group are tracked against the planned sets in your programme.',
+    'Volume for muscle: the position stand suggests about 10 sets per muscle group per week for growth. Weekly sets per muscle are tracked against the planned sets in your programme.',
+    'Split or full body: a 2024 meta-analysis (Ramos-Campo et al., Journal of Strength and Conditioning Research) found similar strength and muscle gains from split and full-body routines when weekly sets are equal, so the split is chosen for focus and session length. Each muscle is still trained at least twice a week, and focus days stay under about 11 sets per muscle per session, where a 2025 meta-regression (Remmert et al.) found the extra benefit levels off.',
+    'Muscles that steady the knee: reviews of muscle forces at the knee find that the hamstrings and the soleus pull the shin backwards, opposing forward shear at the knee (Maniar et al., Sports Medicine, 2022). Both are trained every gym day, with hamstring and soleus endurance work on the left. Muscle strength supports the knee; it does not repair a ligament.',
     'Recovery and individualisation: rest days, sleep, energy and symptom tracking sit beside training so that you and your physiotherapist can adjust the plan to you.',
   ],
   caveat:

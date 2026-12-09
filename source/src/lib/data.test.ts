@@ -33,21 +33,57 @@ describe('seed programme integrity', () => {
       'Left seated calf raise',
       'A1. Incline DB press',
       'A2. Chest-supported row',
-      'B1. DB lateral raise',
-      'B2. Cable crunch',
-      'DB biceps curl',
+      'B1. Pec deck fly',
+      'B2. DB lateral raise',
+      'Cable crunch',
     ]);
     const split = a.items[0].prescription;
     expect(fmtPrescription(split)).toBe('3 × 5–8 each');
     expect(fmtRest(split)).toBe('Rest 3 min');
     expect(fmtRir(split)).toBe('RIR 2–3');
+    expect(fmtPrescription(a.items[3].prescription)).toBe('3–4 × 8–12');
     expect(fmtRest(a.items[3].prescription)).toBe('Rest as needed');
     expect(fmtRest(a.items[4].prescription)).toBe('Rest 90 s');
     const b = s.templates.find((t) => t.id === 'gym-b')!;
-    expect(b.items.find((i) => i.exerciseId === 'db-lateral-raise')!.optional).toBe(true);
     expect(fmtPrescription(b.items.find((i) => i.id === 'gym-b-calf')!.prescription)).toBe('2 × 20–30');
+    const c = s.templates.find((t) => t.id === 'gym-c')!;
+    expect(fmtPrescription(c.items.find((i) => i.id === 'gym-c-cable-lateral')!.prescription)).toBe('3 × 12–20 each');
     const sun = s.templates.find((t) => t.weekday === 7)!;
     expect(sun.items.map((i) => i.exerciseId)).toEqual(['run-intervals', 'step-up-driver', 'banded-split-squat']);
+  });
+
+  it('starts every gym day with legs and trains the soleus every gym day', () => {
+    const gymDays = s.templates.filter((t) => t.kind === 'gym');
+    expect(gymDays.map((t) => t.weekday)).toEqual([1, 3, 5]);
+    const legs = new Set(['quads', 'hamstrings', 'glutes', 'calves']);
+    for (const t of gymDays) {
+      const firstUpper = t.items.findIndex((i) => !s.exercises[i.exerciseId].primary.some((m) => legs.has(m)));
+      expect(t.items.slice(0, firstUpper).length).toBeGreaterThanOrEqual(3);
+      expect(t.items.slice(firstUpper).every((i) => !s.exercises[i.exerciseId].primary.some((m) => legs.has(m)))).toBe(true);
+      expect(t.items.some((i) => i.exerciseId === 'seated-calf' && i.sidesOnly === 'L')).toBe(true);
+    }
+    const enduranceCurls = gymDays.flatMap((t) => t.items.filter((i) => i.exerciseId === 'ham-curl-1leg' && i.sidesOnly === 'L' && i.prescription.repMin >= 18));
+    expect(enduranceCurls).toHaveLength(2);
+  });
+
+  it('keeps the leg work of the previous plan and leaves out leg extensions and overhead pressing', () => {
+    const legItems = s.templates
+      .filter((t) => t.kind === 'gym')
+      .flatMap((t) => t.items)
+      .filter((i) => ['db-split-squat', 'sl-leg-press', 'db-rdl', 'ham-curl-1leg'].includes(i.exerciseId))
+      .map((i) => `${i.exerciseId} ${fmtPrescription(i.prescription)}${i.sidesOnly ?? ''}`)
+      .sort();
+    expect(legItems).toEqual(['db-rdl 3 × 6–10', 'db-split-squat 3 × 5–8 each', 'ham-curl-1leg 2 × 18–25L', 'ham-curl-1leg 2 × 18–25L', 'ham-curl-1leg 2 × 6–10 each', 'sl-leg-press 3 × 5–8 each']);
+    const names = Object.values(s.exercises).map((e) => e.name.toLowerCase());
+    expect(names.some((n) => n.includes('leg extension') || n.includes('overhead press') || n.includes('shoulder press'))).toBe(false);
+  });
+
+  it('trains each upper-body muscle on at least two gym days', () => {
+    const gymDays = s.templates.filter((t) => t.kind === 'gym');
+    for (const m of ['chest', 'back', 'side-delts', 'rear-delts', 'biceps', 'triceps', 'abs'] as const) {
+      const days = gymDays.filter((t) => t.items.some((i) => [...s.exercises[i.exerciseId].primary, ...s.exercises[i.exerciseId].secondary].includes(m)));
+      expect(days.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });
 
@@ -162,7 +198,7 @@ describe('upgrading data saved by the previous programme', () => {
 
   it('installs the new programme and keeps every log, check-in and result', () => {
     const m = migrate(structuredClone(v1));
-    expect(m.schemaVersion).toBe(2);
+    expect(m.schemaVersion).toBe(3);
     expect(m.settings).toMatchObject({ programmeStart: '2026-11-30', programmeEnd: '2027-01-06', programmeWeeks: 6, runningStage: 0, restSound: false });
     expect(m.templates.map((t) => t.name)).toContain('Running & physiotherapy');
     expect(m.schedule).toEqual({});
@@ -185,10 +221,44 @@ describe('upgrading data saved by the previous programme', () => {
     if (r.ok) expect(r.state.programme.name).toMatch(/Strength, muscle growth/);
   });
 
-  it('does not reinstall the programme on version 2 data', () => {
+  it('does not reinstall the programme on version 3 data', () => {
     const s = createInitialState();
     s.templates[0].name = 'My Gym A';
     expect(migrate(JSON.parse(JSON.stringify(s))).templates[0].name).toBe('My Gym A');
+  });
+});
+
+describe('upgrading data saved by the full-body version (schema 2)', () => {
+  function v2State() {
+    const s = createInitialState() as unknown as Record<string, any>;
+    s.schemaVersion = 2;
+    s.templates = s.templates.map((t: any) =>
+      t.kind === 'gym' ? { ...t, focus: 'Strength & hypertrophy', items: [{ id: `${t.id}-incline`, exerciseId: 'incline-db-press', role: 'programme', section: 'main', prescription: { sets: 3, repMin: 8, repMax: 12 } }] } : t,
+    );
+    s.templates.find((t: any) => t.id === 'physio-tue').note = 'My physio note';
+    for (const id of ['pec-deck-fly', 'seated-cable-row', 'cable-lateral-raise', 'hammer-curl']) delete s.exercises[id];
+    s.exercises['incline-db-press'].setupNotes = 'Bench notch 2';
+    s.settings.runningStage = 3;
+    s.schedule = { '2:gym-c': { date: '2026-12-12', note: 'Moved' } };
+    s.logs = [{ id: 'l1', date: '2026-12-07', week: 2, templateId: 'gym-a', templateName: 'Gym A', kind: 'gym', status: 'completed', startedAt: '2026-12-07T18:00:00Z', note: '', symptoms: {}, entries: [] }];
+    return s;
+  }
+
+  it('installs the split and keeps physiotherapy, running, calendar and history', () => {
+    const m = migrate(structuredClone(v2State()));
+    expect(m.schemaVersion).toBe(3);
+    expect(m.templates.find((t) => t.id === 'gym-a')!.items.map((i) => i.exerciseId)).toContain('pec-deck-fly');
+    expect(m.templates.find((t) => t.id === 'gym-c')!.focus).toMatch(/shoulders/);
+    expect(m.templates.find((t) => t.id === 'physio-tue')!.note).toBe('My physio note');
+    expect(m.templates.map((t) => t.id)).toEqual(['gym-a', 'physio-tue', 'gym-b', 'physio-thu', 'gym-c', 'rest', 'run-physio']);
+    expect(m.settings.runningStage).toBe(3);
+    expect(m.settings.programmeStart).toBe('2026-11-30');
+    expect(m.schedule['2:gym-c']).toMatchObject({ date: '2026-12-12', note: 'Moved' });
+    expect(m.logs).toHaveLength(1);
+    expect(m.exercises['incline-db-press'].setupNotes).toBe('Bench notch 2');
+    expect(m.exercises['hammer-curl']).toBeDefined();
+    expect(m.programme.rules.some((r) => r.includes('Leg extensions'))).toBe(true);
+    expect(m.changes.at(-1)!.summary).toMatch(/split/);
   });
 });
 
@@ -200,7 +270,7 @@ describe('history is preserved when the programme changes', () => {
     updateItemPrescription(s, 'gym-a', 'gym-a-incline', { sets: 4, repMin: 6, repMax: 10, restMin: 120, restMax: 120 }, 'Strength block');
     expect(s.logs[0].entries.find((e) => e.exerciseId === 'incline-db-press')!.prescription.sets).toBe(3);
     expect(s.changes).toHaveLength(1);
-    expect(s.changes[0].before).toMatch(/3 × 8–12/);
+    expect(s.changes[0].before).toMatch(/3–4 × 8–12/);
     expect(s.changes[0].after).toMatch(/4 × 6–10/);
   });
 
@@ -212,8 +282,9 @@ describe('history is preserved when the programme changes', () => {
     expect(s.changes[0].kind).toBe('approval');
   });
 
-  it('marks the optional lateral raise as skipped when not done', () => {
+  it('marks optional exercises as skipped when not done', () => {
     const s = createInitialState();
+    s.templates.find((t) => t.id === 'gym-b')!.items.find((i) => i.id === 'gym-b-rear-delt')!.optional = true;
     const log = startSession(s, 'gym-b', '2026-12-02');
     finishSession(s, log.id);
     expect(s.logs[0].entries.find((e) => e.optional)!.skipped).toBe(true);
