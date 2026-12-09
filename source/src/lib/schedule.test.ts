@@ -12,24 +12,24 @@ describe('dates', () => {
   });
 });
 
-describe('30 November – 6 January plan', () => {
+describe('7 December – 13 January plan', () => {
   const state = createInitialState();
 
   it('follows the weekly schedule', () => {
     const plan = buildPlan(state);
     const week1 = weekDates(state.settings.programmeStart, 1);
-    expect(week1[0]).toBe('2026-11-30');
+    expect(week1[0]).toBe('2026-12-07');
     const names = week1.map((d) => plan.filter((p) => p.date === d).map((p) => p.template.name).join());
     expect(names).toEqual(['Gym A', 'Physiotherapy', 'Gym B', 'Physiotherapy', 'Gym C', 'Recovery', 'Running & physiotherapy']);
     expect(trainingOn(plan, week1[5])).toHaveLength(0);
   });
 
-  it('ends on 6 January', () => {
+  it('ends on 13 January', () => {
     const plan = buildPlan(state);
-    expect(plan.at(-1)!.date).toBe('2027-01-06');
+    expect(plan.at(-1)!.date).toBe('2027-01-13');
     expect(plan.filter((p) => p.week === 6).map((p) => p.template.name)).toEqual(['Gym A', 'Physiotherapy', 'Gym B']);
     expect(plan.filter((p) => p.template.kind !== 'rest')).toHaveLength(33);
-    expect(programmeWeekOf(state.settings.programmeStart, '2027-01-04')).toBe(6);
+    expect(programmeWeekOf(state.settings.programmeStart, '2027-01-11')).toBe(6);
   });
 
   it('reschedules, skips and completes sessions', () => {
@@ -43,12 +43,12 @@ describe('30 November – 6 January plan', () => {
     expect(moved.date).toBe('2026-12-26');
     expect(moved.moved).toBe(true);
 
-    setPlanStatus(s, plan.find((p) => p.week === 4 && p.templateId === 'physio-thu')!.key, 'skipped');
+    setPlanStatus(s, plan.find((p) => p.week === 3 && p.templateId === 'physio-thu')!.key, 'skipped');
     const log = startSession(s, 'gym-c', '2026-12-26', moved);
-    expect(log.week).toBe(4);
+    expect(log.week).toBe(3);
     finishSession(s, log.id, { difficulty: 7 });
     plan = buildPlan(s);
-    const sum = summariseWeek(plan, s.logs, weekDates(s.settings.programmeStart, 4));
+    const sum = summariseWeek(plan, s.logs, weekDates(s.settings.programmeStart, 3));
     expect(sum.gymDone).toBe(1);
     expect(sum.skipped).toBe(1);
 
@@ -58,7 +58,7 @@ describe('30 November – 6 January plan', () => {
 
   it('prevents two sessions running at once', () => {
     const s = structuredClone(state);
-    startSession(s, 'gym-a', '2026-11-30');
-    expect(() => startSession(s, 'gym-b', '2026-11-30')).toThrow('already in progress');
+    startSession(s, 'gym-a', '2026-12-07');
+    expect(() => startSession(s, 'gym-b', '2026-12-07')).toThrow('already in progress');
   });
 });

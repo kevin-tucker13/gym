@@ -12,42 +12,42 @@ import type {
   SessionTemplate,
 } from '../types';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /* ------------------------------------------------------------------ */
-/* Programme: 30 November 2026 – 6 January 2027                        */
+/* Programme: 7 December 2026 – 13 January 2027                       */
 /* ------------------------------------------------------------------ */
 
-export const PROGRAMME_START = '2026-11-30';
-export const PROGRAMME_END = '2027-01-06';
+export const PROGRAMME_START = '2026-12-07';
+export const PROGRAMME_END = '2027-01-13';
 
 export const PROGRAMME: ProgrammeMeta = {
   id: 'programme-2026-11',
   name: 'Strength, muscle growth & rehabilitation',
-  dates: '30 November 2026 – 6 January 2027',
+  dates: '7 December 2026 – 13 January 2027',
   priorities:
     'Exceptional leg strength, muscular legs, broad shoulders, a thick V-shaped back, a developed chest, bigger arms and visible abs, alongside effective rehabilitation.',
   phases: [
-    { week: 1, label: 'Week 1', focus: 'Establish starting weights', note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work.' },
     {
-      week: 2,
-      label: 'Week 2',
-      focus: 'Build training tolerance',
-      note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work. The new split starts on Friday 11 December.',
+      week: 1,
+      label: 'Week 1',
+      focus: 'Establish starting weights',
+      note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work. The split starts on Friday 11 December.',
     },
+    { week: 2, label: 'Week 2', focus: 'Build training tolerance', note: 'Weeks 1–2: two working sets on heavy split squats, leg press and Romanian deadlifts, about 3 RIR on lower-body work.' },
     {
       week: 3,
       label: 'Week 3',
       focus: 'Progress towards full volume',
-      note: 'Weeks 3–5: build to three sets where recovery permits. First full week of the split: stop about 2 reps short on upper-body sets.',
+      note: 'Weeks 3–5: build to three sets where recovery permits. Gym closed over Christmas? Move or skip sessions rather than cramming them together.',
     },
-    { week: 4, label: 'Week 4', focus: 'Increase strength and repetitions', note: 'Gym closed over Christmas? Move or skip sessions rather than cramming them together.' },
-    { week: 5, label: 'Week 5', focus: 'Continue progressive overload', note: 'Gym closed over New Year? Move or skip sessions rather than cramming them together.' },
+    { week: 4, label: 'Week 4', focus: 'Increase strength and repetitions', note: 'Gym closed over New Year? Move or skip sessions rather than cramming them together.' },
+    { week: 5, label: 'Week 5', focus: 'Continue progressive overload', note: 'If you have a physiotherapy assessment on 6 January, keep lower-body fatigue down in the days before it.' },
     {
       week: 6,
       label: 'Review',
       focus: 'Assess strength and rehabilitation progress',
-      note: 'Review week, 4–6 January. Keep loads steady, and reduce lower-body fatigue before 6 January if you have a physiotherapy assessment.',
+      note: 'Review week, 11–13 January. Keep loads steady.',
       holdLoads: true,
     },
   ],
@@ -57,8 +57,8 @@ export const PROGRAMME: ProgrammeMeta = {
     'Straight sets throughout, no supersets: finish every set of one exercise before moving on. Each upper-body muscle has one focus day and gets a few more sets on another gym day, so it is still trained at least twice a week.',
     'Weeks 1–2: only two working sets of heavy split squats, leg presses and Romanian deadlifts. Keep about 3 reps in reserve on lower-body exercises.',
     'Weeks 3–5: progress to three sets where recovery permits.',
-    'First week of the split (to 20 December): stop about 2 reps short on upper-body sets. Muscles get sorer than usual the first time they do more sets in one session.',
-    'Weeks 4–5: add the optional fourth set on the first chest, back and shoulder exercise if you recovered well from the last session.',
+    'Weeks 1–2 (to 20 December): stop about 2 reps short on upper-body sets. Muscles get sorer than usual the first time they do more sets in one session.',
+    'Weeks 3–5: add the optional fourth set on the first chest, back and shoulder exercise if you recovered well from the last session.',
     'Progressive overload: increase the weight once all sets reach the top of the rep range at the prescribed RIR.',
     'Warm up for 7–10 minutes before each gym session.',
     'Sessions take about 65–75 minutes including the warm-up. If time runs short, drop the sets marked trim first.',
@@ -81,7 +81,7 @@ export const PROGRAMME: ProgrammeMeta = {
     { muscle: 'abs', sets: 6 },
   ],
   volumeNote:
-    'Planned weekly sets for the gym split in weeks 3–5, excluding physiotherapy. The higher figure includes the optional fourth sets in weeks 4–5. Legs are counted per leg. Arms also get indirect work from presses and rows, and glute sets overlap with leg compounds.',
+    'Planned weekly sets for the gym split in weeks 3–5, excluding physiotherapy. The higher figure includes the optional fourth sets. Legs are counted per leg. Arms also get indirect work from presses and rows, and glute sets overlap with leg compounds.',
   runningStages: [30, 60, 90, 120, 150, 180, 210, 240],
   runningIntervals: 3,
   runningRecoverySeconds: 30,
@@ -403,12 +403,12 @@ const HEAVY: PhaseOverride[] = [
 /** Weeks 1–2: about 3 RIR on lower-body work. */
 const LOWER_RIR: PhaseOverride[] = [{ weeks: [1, 2], prescription: { rirMin: 3, rirMax: 3 }, note: 'Weeks 1–2: about 3 RIR on lower-body work.' }];
 
-/** Upper-body work until the end of week 3 (the split's first full week): about 2 RIR to limit soreness from the higher per-session volume. */
-const NEW_SPLIT: PhaseOverride[] = [{ weeks: [1, 2, 3], prescription: { rirMin: 2, rirMax: 2 }, note: 'Until 20 December: stop about 2 reps short while you get used to the split.' }];
-/** First exercise of each focus block: three sets to week 3 and in the review week, an optional fourth set in weeks 4–5. */
+/** Upper-body work in weeks 1–2 (to 20 December): about 2 RIR to limit soreness from the higher per-session volume. */
+const NEW_SPLIT: PhaseOverride[] = [{ weeks: [1, 2], prescription: { rirMin: 2, rirMax: 2 }, note: 'Until 20 December: stop about 2 reps short while you get used to the split.' }];
+/** First exercise of each focus block: three sets in weeks 1–2 and the review week, an optional fourth set in weeks 3–5. */
 const FOCUS: PhaseOverride[] = [
-  { weeks: [1, 2, 3], prescription: { setsMax: 3, rirMin: 2, rirMax: 2 }, note: 'Until 20 December: three sets, stopping about 2 reps short.' },
-  { weeks: [4, 5], prescription: {}, note: 'Weeks 4–5: add the fourth set if you recovered well from the last session.' },
+  { weeks: [1, 2], prescription: { setsMax: 3, rirMin: 2, rirMax: 2 }, note: 'Until 20 December: three sets, stopping about 2 reps short.' },
+  { weeks: [3, 4, 5], prescription: {}, note: 'Weeks 3–5: add the fourth set if you recovered well from the last session.' },
   { weeks: [6], prescription: { setsMax: 3 }, note: 'Review week: three sets.' },
 ];
 

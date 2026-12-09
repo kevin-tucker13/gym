@@ -222,7 +222,7 @@ function ProgrammeSection() {
             if (
               await confirm({
                 title: 'Reset to the original programme?',
-                body: 'This restores the 30 November – 6 January sessions, dates and running stage 1, and clears calendar moves. Logged sessions are kept.',
+                body: 'This restores the 7 December – 13 January sessions, dates and running stage 1, and clears calendar moves. Logged sessions are kept.',
                 confirmLabel: 'Reset programme',
               })
             ) {

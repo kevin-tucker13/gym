@@ -34,9 +34,9 @@ function fullWeek(state: State, week: number) {
 describe('training statistics', () => {
   it('calculates volume, PBs and estimated strength', () => {
     const s = createInitialState();
-    const a = inclineSession(s, '2026-11-30', 26, [12, 11, 10]);
+    const a = inclineSession(s, '2026-12-07', 26, [12, 11, 10]);
     expect(sessionVolume(a)).toBe(26 * 33);
-    inclineSession(s, '2026-12-07', 28, [9, 8, 8]);
+    inclineSession(s, '2026-12-14', 28, [9, 8, 8]);
     const pb = personalBests(s.logs, 'incline-db-press');
     expect(pb.heaviest).toMatchObject({ weight: 28, reps: 9 });
     expect(pb.bestSessionVolume?.volume).toBe(26 * 33);
@@ -46,8 +46,8 @@ describe('training statistics', () => {
 
   it('detects weight and rep PBs against earlier sessions only', () => {
     const s = createInitialState();
-    inclineSession(s, '2026-11-30', 26, [12, 11, 10]);
-    const log = startSession(s, 'gym-a', '2026-12-07');
+    inclineSession(s, '2026-12-07', 26, [12, 11, 10]);
+    const log = startSession(s, 'gym-a', '2026-12-14');
     expect(setPB(s.logs, 'incline-db-press', { id: 'x', weight: 28, reps: 8, rir: 2, done: true }, log.id)).toBe('weight');
     expect(setPB(s.logs, 'incline-db-press', { id: 'y', weight: 26, reps: 13, rir: 1, done: true }, log.id)).toBe('reps');
     expect(setPB(s.logs, 'incline-db-press', { id: 'z', weight: 26, reps: 12, rir: 1, done: true }, log.id)).toBeNull();
@@ -62,16 +62,16 @@ describe('training statistics', () => {
     expect(m.hamstrings).toMatchObject({ L: 9, R: 5 });
     expect(m.glutes).toMatchObject({ L: 9, R: 9 });
     expect(m.calves).toMatchObject({ L: 9, R: 3 });
-    expect(m.chest.total).toBe(9);
-    expect(m.back.total).toBe(9);
-    expect(m['side-delts'].total).toBe(9);
+    expect(m.chest.total).toBe(10);
+    expect(m.back.total).toBe(10);
+    expect(m['side-delts'].total).toBe(10);
     expect(m['rear-delts'].total).toBe(3);
     expect(m.biceps.total).toBe(6);
     expect(m.triceps.total).toBe(5);
     expect(m.abs.total).toBe(6);
   });
 
-  it('adds the optional fourth sets in weeks 4–5', () => {
+  it('keeps the optional fourth sets in week 4', () => {
     const s = createInitialState();
     fullWeek(s, 4);
     const [from, , , , , , to] = weekDates(s.settings.programmeStart, 4);
@@ -93,13 +93,13 @@ describe('training statistics', () => {
 
   it('averages morning weight per Monday–Sunday week', () => {
     const w = weeklyAverageWeight({
-      '2026-11-30': { date: '2026-11-30', weightKg: 91 },
-      '2026-12-02': { date: '2026-12-02', weightKg: 90.6 },
-      '2026-12-07': { date: '2026-12-07', weightKg: 90.4 },
+      '2026-12-07': { date: '2026-12-07', weightKg: 91 },
+      '2026-12-09': { date: '2026-12-09', weightKg: 90.6 },
+      '2026-12-14': { date: '2026-12-14', weightKg: 90.4 },
     });
     expect(w).toEqual([
-      { weekStart: '2026-11-30', average: 90.8, count: 2 },
-      { weekStart: '2026-12-07', average: 90.4, count: 1 },
+      { weekStart: '2026-12-07', average: 90.8, count: 2 },
+      { weekStart: '2026-12-14', average: 90.4, count: 1 },
     ]);
   });
 

@@ -96,7 +96,7 @@ describe('weeks 1–2 rules', () => {
 
   it('starts a week 1 session with two split squat sets per leg', () => {
     const s = createInitialState();
-    const log = startSession(s, 'gym-a', '2026-11-30');
+    const log = startSession(s, 'gym-a', '2026-12-07');
     expect(log.week).toBe(1);
     const ss = log.entries.find((e) => e.itemId === 'gym-a-split-squat')!;
     expect(ss.sets).toHaveLength(4);
@@ -124,12 +124,12 @@ describe('suggestions from logged history', () => {
 
   it('offers an optional increase for gym lifts but never for physio work or running', () => {
     const state = createInitialState();
-    logPerfect(state, 'gym-a', '2026-11-30');
+    logPerfect(state, 'gym-a', '2026-12-07');
     const split = suggestionForItem(state.logs, state.exercises['db-split-squat'], itemOf(state, 'gym-a', 'gym-a-split-squat'), state.approvals, { week: 2 });
     expect(split?.status).toBe('increase');
     expect(split?.suggested).toBe(22);
 
-    logPerfect(state, 'run-physio', '2026-12-06');
+    logPerfect(state, 'run-physio', '2026-12-13');
     for (const id of ['run-physio-run', 'run-physio-step-up', 'run-physio-banded-split']) {
       const item = itemOf(state, 'run-physio', id);
       expect(suggestionForItem(state.logs, state.exercises[item.exerciseId], item, state.approvals, { week: 2 })).toBeNull();
@@ -138,14 +138,14 @@ describe('suggestions from logged history', () => {
 
   it('judges week 2 sets against the week 3 prescription when the third set is added', () => {
     const state = createInitialState();
-    logPerfect(state, 'gym-a', '2026-12-07');
+    logPerfect(state, 'gym-a', '2026-12-14');
     const item = itemOf(state, 'gym-a', 'gym-a-split-squat');
     expect(suggestionForItem(state.logs, state.exercises['db-split-squat'], item, state.approvals, { week: 3 })?.status).toBe('incomplete');
   });
 
   it('holds loads in the review week', () => {
     const state = createInitialState();
-    logPerfect(state, 'gym-a', '2026-12-28');
+    logPerfect(state, 'gym-a', '2027-01-04');
     const item = itemOf(state, 'gym-a', 'gym-a-incline');
     expect(suggestionForItem(state.logs, state.exercises['incline-db-press'], item, state.approvals, { week: 6, holdLoads: true })).toBeNull();
     expect(suggestionForItem(state.logs, state.exercises['incline-db-press'], item, state.approvals, { week: 5 })?.status).toBe('increase');
@@ -155,7 +155,7 @@ describe('suggestions from logged history', () => {
 describe('running stages', () => {
   it('uses the current stage and only changes when the user moves it', () => {
     const state = createInitialState();
-    let log = startSession(state, 'run-physio', '2026-12-06');
+    let log = startSession(state, 'run-physio', '2026-12-13');
     let run = log.entries.find((e) => e.exerciseId === 'run-intervals')!;
     expect(run.prescription).toMatchObject({ sets: 3, repMin: 30, repMax: 30, restMin: 30 });
     expect(run.sets.map((s) => s.reps)).toEqual([30, 30, 30]);
@@ -165,7 +165,7 @@ describe('running stages', () => {
 
     setRunningStage(state, 1, 'Physio OK on 8 Dec');
     expect(state.changes.at(-1)!.kind).toBe('running');
-    log = startSession(state, 'run-physio', '2026-12-13');
+    log = startSession(state, 'run-physio', '2026-12-20');
     run = log.entries.find((e) => e.exerciseId === 'run-intervals')!;
     expect(run.prescription.repMax).toBe(60);
   });

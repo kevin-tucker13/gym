@@ -99,7 +99,7 @@ describe('CSV export', () => {
 
   it('writes one row per logged set with snapshots', () => {
     const s = createInitialState();
-    const log = startSession(s, 'gym-a', '2026-11-30');
+    const log = startSession(s, 'gym-a', '2026-12-07');
     const inc = log.entries.find((e) => e.exerciseId === 'incline-db-press')!;
     inc.sets.forEach((st) => Object.assign(st, { weight: 26, reps: 10, rir: 2, done: true }));
     finishSession(s, log.id);
@@ -199,8 +199,8 @@ describe('upgrading data saved by the previous programme', () => {
 
   it('installs the new programme and keeps every log, check-in and result', () => {
     const m = migrate(structuredClone(v1));
-    expect(m.schemaVersion).toBe(4);
-    expect(m.settings).toMatchObject({ programmeStart: '2026-11-30', programmeEnd: '2027-01-06', programmeWeeks: 6, runningStage: 0, restSound: false });
+    expect(m.schemaVersion).toBe(5);
+    expect(m.settings).toMatchObject({ programmeStart: '2026-12-07', programmeEnd: '2027-01-13', programmeWeeks: 6, runningStage: 0, restSound: false });
     expect(m.templates.map((t) => t.name)).toContain('Running & physiotherapy');
     expect(m.schedule).toEqual({});
     expect(m.logs).toHaveLength(1);
@@ -213,7 +213,7 @@ describe('upgrading data saved by the previous programme', () => {
     expect(m.exercises['cable-crunch']).toMatchObject({ name: 'Cable crunch', primary: ['abs'], setupNotes: 'Rope, pin 12' });
     expect(m.exercises['cable-crunch'].archived).toBeFalsy();
     expect(m.changes.at(-1)!.kind).toBe('programme');
-    expect(buildPlan(m)[0].date).toBe('2026-11-30');
+    expect(buildPlan(m)[0].date).toBe('2026-12-07');
   });
 
   it('upgrades a restored version 1 backup the same way', () => {
@@ -240,27 +240,33 @@ describe('upgrading data saved by the full-body version (schema 2)', () => {
     for (const id of ['pec-deck-fly', 'seated-cable-row', 'cable-lateral-raise', 'hammer-curl']) delete s.exercises[id];
     s.exercises['incline-db-press'].setupNotes = 'Bench notch 2';
     s.settings.runningStage = 3;
-    s.schedule = { '2:gym-c': { date: '2026-12-12', note: 'Moved' } };
-    s.logs = [{ id: 'l1', date: '2026-12-07', week: 2, templateId: 'gym-a', templateName: 'Gym A', kind: 'gym', status: 'completed', startedAt: '2026-12-07T18:00:00Z', note: '', symptoms: {}, entries: [] }];
+    Object.assign(s.settings, { programmeStart: '2026-11-30', programmeEnd: '2027-01-06' });
+    s.schedule = { '1:gym-a': { status: 'completed', logId: 'l0' }, '2:gym-a': { status: 'completed', logId: 'l1' }, '2:gym-c': { date: '2026-12-12', note: 'Moved' } };
+    const log = (id: string, date: string, week: number, plannedKey: string) => ({ id, date, week, plannedKey, templateId: 'gym-a', templateName: 'Gym A', kind: 'gym', status: 'completed', startedAt: `${date}T18:00:00Z`, note: '', symptoms: {}, entries: [] });
+    s.logs = [log('l0', '2026-11-30', 1, '1:gym-a'), log('l1', '2026-12-07', 2, '2:gym-a')];
     return s;
   }
 
   it('installs the split and keeps physiotherapy, running, calendar and history', () => {
     const m = migrate(structuredClone(v2State()));
-    expect(m.schemaVersion).toBe(4);
+    expect(m.schemaVersion).toBe(5);
     expect(m.templates.find((t) => t.id === 'gym-a')!.items.map((i) => i.exerciseId)).toContain('pec-deck-fly');
     expect(m.templates.find((t) => t.id === 'gym-c')!.focus).toMatch(/shoulders/);
     expect(m.templates.find((t) => t.id === 'physio-tue')!.note).toBe('My physio note');
     expect(m.templates.map((t) => t.id)).toEqual(['gym-a', 'physio-tue', 'gym-b', 'physio-thu', 'gym-c', 'rest', 'run-physio']);
     expect(m.settings.runningStage).toBe(3);
-    expect(m.settings.programmeStart).toBe('2026-11-30');
-    expect(m.schedule['2:gym-c']).toMatchObject({ date: '2026-12-12', note: 'Moved' });
-    expect(m.logs).toHaveLength(1);
+    expect(m.settings).toMatchObject({ programmeStart: '2026-12-07', programmeEnd: '2027-01-13' });
+    expect(m.schedule).toEqual({ '1:gym-a': { status: 'completed', logId: 'l1' }, '1:gym-c': { date: '2026-12-12', note: 'Moved' } });
+    expect(m.logs).toHaveLength(2);
+    expect(m.logs.map((l) => l.plannedKey)).toEqual([undefined, '1:gym-a']);
+    const plan = buildPlan(m);
+    expect(plan.find((p) => p.key === '1:gym-a')).toMatchObject({ date: '2026-12-07', status: 'completed', logId: 'l1' });
+    expect(plan.find((p) => p.key === '1:gym-c')!.date).toBe('2026-12-12');
+    expect(m.changes.at(-1)!.summary).toMatch(/restarted/);
     expect(m.exercises['incline-db-press'].setupNotes).toBe('Bench notch 2');
     expect(m.exercises['hammer-curl']).toBeDefined();
     expect(m.programme.rules.some((r) => r.includes('Leg extensions'))).toBe(true);
-    expect(m.changes.at(-1)!.summary).toMatch(/split/);
-  });
+      });
 });
 
 describe('upgrading data saved with supersets (schema 3)', () => {
@@ -269,15 +275,35 @@ describe('upgrading data saved with supersets (schema 3)', () => {
     s.schemaVersion = 3;
     s.templates.find((t: any) => t.id === 'gym-a').items.find((i: any) => i.id === 'gym-a-incline').superset = 'A1';
     s.settings.runningStage = 2;
+    Object.assign(s.settings, { programmeStart: '2026-11-30', programmeEnd: '2027-01-06' });
     s.schedule = { '2:gym-c': { date: '2026-12-12' } };
     s.logs = [{ id: 'l1', date: '2026-12-11', week: 2, templateId: 'gym-c', templateName: 'Gym C', kind: 'gym', status: 'completed', startedAt: '2026-12-11T18:00:00Z', note: '', symptoms: {}, entries: [] }];
     const m = migrate(structuredClone(s));
-    expect(m.schemaVersion).toBe(4);
+    expect(m.schemaVersion).toBe(5);
     expect(m.templates.flatMap((t) => t.items).some((i) => i.superset)).toBe(false);
     expect(m.settings.runningStage).toBe(2);
-    expect(m.schedule['2:gym-c']).toBeDefined();
+    expect(m.schedule['1:gym-c']).toEqual({ date: '2026-12-12' });
     expect(m.logs).toHaveLength(1);
-    expect(m.changes.at(-1)!.summary).toMatch(/straight sets/);
+    const [first, second] = m.changes.slice(-2).map((c) => c.summary);
+    expect(first).toMatch(/straight sets/);
+    expect(second).toMatch(/restarted/);
+  });
+});
+
+describe('restarting the plan for data saved by version 4', () => {
+  it('moves week 1 to 7 December, keeps the running stage and relinks logged sessions', () => {
+    const s = createInitialState() as unknown as Record<string, any>;
+    s.schemaVersion = 4;
+    Object.assign(s.settings, { programmeStart: '2026-11-30', programmeEnd: '2027-01-06', runningStage: 1 });
+    s.schedule = { '2:gym-b': { status: 'completed', logId: 'w' } };
+    s.logs = [{ id: 'w', date: '2026-12-09', week: 2, plannedKey: '2:gym-b', templateId: 'gym-b', templateName: 'Gym B', kind: 'gym', status: 'completed', startedAt: '2026-12-09T18:00:00Z', note: '', symptoms: {}, entries: [] }];
+    const m = migrate(structuredClone(s));
+    expect(m.schemaVersion).toBe(5);
+    expect(m.settings).toMatchObject({ programmeStart: '2026-12-07', programmeEnd: '2027-01-13', runningStage: 1 });
+    expect(m.logs[0].plannedKey).toBe('1:gym-b');
+    expect(buildPlan(m).find((p) => p.date === '2026-12-09' && p.templateId === 'gym-b')!.status).toBe('completed');
+    expect(m.programme.phases.find((p) => p.week === 6)!.note).toMatch(/11–13 January/);
+    expect(m.changes).toHaveLength(1);
   });
 });
 
@@ -304,7 +330,7 @@ describe('history is preserved when the programme changes', () => {
   it('marks optional exercises as skipped when not done', () => {
     const s = createInitialState();
     s.templates.find((t) => t.id === 'gym-b')!.items.find((i) => i.id === 'gym-b-rear-delt')!.optional = true;
-    const log = startSession(s, 'gym-b', '2026-12-02');
+    const log = startSession(s, 'gym-b', '2026-12-09');
     finishSession(s, log.id);
     expect(s.logs[0].entries.find((e) => e.optional)!.skipped).toBe(true);
   });

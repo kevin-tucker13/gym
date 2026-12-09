@@ -382,7 +382,7 @@ function Logger({ log }: { log: SessionLog }) {
         )}
         {phase?.note && log.kind === 'gym' && (
           <Notice tone="info" icon="calendar" title={phase.label === 'Review' ? 'Review week.' : `${phase.label}: ${phase.focus}.`}>
-            {phase.label === 'Review' ? phase.note.replace(/^Review week, 4–6 January\. /, '') : phase.note}
+            {phase.label === 'Review' ? phase.note.replace(/^Review week, [^.]+\. /, '') : phase.note}
           </Notice>
         )}
         {log.kind === 'physio' && (

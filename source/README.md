@@ -6,9 +6,9 @@ It runs entirely in the browser. There is no account and no server: your data is
 
 > **Not medical software.** The app is a logbook. It does not diagnose, assess readiness for sport or change your rehabilitation. Physiotherapy exercises and running are only ever logged as prescribed.
 
-## Current programme: 30 November 2026 – 6 January 2027
+## Current programme: 7 December 2026 – 13 January 2027
 
-From Friday 11 December the gym sessions are a split. Every gym day starts with legs, then one upper-body focus.
+The plan restarted on Monday 7 December, with the split starting on Friday 11 December. Every gym day starts with legs, then one upper-body focus.
 
 | Day | Session |
 | --- | --- |
@@ -27,7 +27,7 @@ Built in:
 - **Supersets** are supported if you add them in the programme editor (A1/A2): the logger moves you from A1 to A2 without a rest, then starts the pair's rest timer. The current plan has none.
 - **Target RIR per exercise**, highlighted on the RIR buttons.
 - **Left-only work** (left seated hamstring curl, left seated calf raise, left banded split squats) logged as left-leg sets; two-sided unilateral lifts log each leg separately.
-- **Weeks 1–2 rules**: two working sets on heavy split squats, single-leg leg press and Romanian deadlifts, and about 3 RIR on lower-body work. Weeks 3–5 go to three sets where recovery permits. Until 20 December, upper-body sets stop about 2 reps short while you get used to the split; in weeks 4–5 the first chest, back and shoulder exercise has an optional fourth set. Week 6 (4–6 January) is the review week: loads are held steady.
+- **Weeks 1–2 rules**: two working sets on heavy split squats, single-leg leg press and Romanian deadlifts, and about 3 RIR on lower-body work. Weeks 3–5 go to three sets where recovery permits. Until 20 December, upper-body sets stop about 2 reps short while you get used to the split; in weeks 3–5 the first chest, back and shoulder exercise has an optional fourth set. Week 6 (11–13 January) is the review week: loads are held steady.
 - **Running ladder** (3 × 30 s up to 3 × 240 s, 30 s walks). The stage only changes when you record that your physiotherapist permitted it.
 - **Weekly sets vs plan**: direct sets per muscle, legs counted per leg, against the planned sets (quads 6/6, hamstrings 9 left / 5 right, glutes 9, calves 9 left / 3 right, chest 9–10, back 9–10, side delts 9–10, rear delts 3, biceps 6, triceps 5, abs 6).
 
@@ -48,6 +48,7 @@ This repository and its GitHub Pages site are public, so the code ships only the
 
 Saved data is upgraded automatically the first time a new version opens, and a copy of the data from before the upgrade is kept in browser storage under `strength-recovery:pre-upgrade`.
 
+- **From versions 2–4**: the plan restarts with week 1 on 7 December. Calendar moves, notes and links to logged sessions follow their dates, and the running stage is kept.
 - **From version 3 (the split with supersets)**: the supersets become straight sets; everything else is kept.
 - **From version 2 (full-body sessions, 30 November)**: Gym A, B and C are replaced by the split. Physiotherapy and running sessions, the running stage, calendar moves and notes, exercise set-up notes and every logged session are kept.
 - **From version 1 (the October programme)**: the current sessions, dates and running stage are installed, calendar moves from the old plan are cleared, and every logged session, check-in, meal, photo and test result is kept. Exercises from the old programme stay in your history (Progress › Strength › Previous programme).
@@ -65,7 +66,7 @@ npm run dev        # http://localhost:5173
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server with hot reload |
-| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, the split's leg work and weekly sets, running stages, schedule, CSV, backup, upgrades from versions 1, 2 and 3 |
+| `npm test` | Unit tests (Vitest): progression and RIR rules, weeks 1–2 rules, the split's leg work and weekly sets, running stages, schedule, CSV, backup, upgrades from versions 1–4 and the plan restart |
 | `npm run typecheck` | TypeScript project check |
 | `npm run build` | Type-check, then production build into `source/dist/` |
 | `npm run preview` | Serve the production build locally |
